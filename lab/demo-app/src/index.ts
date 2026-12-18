@@ -22,6 +22,24 @@ const httpRequestDuration = new client.Histogram({
   registers: [register],
 });
 
+// Pre-create known series at 0. Without this a counter only appears on its
+// first request, and rate()/increase() lose that first increment.
+// Keep in sync with the handlers below.
+const KNOWN_SERIES: Array<{ route: string; status: number }> = [
+  { route: "/ok", status: 200 },
+  { route: "/slow", status: 200 },
+  { route: "/error", status: 200 },
+  { route: "/error", status: 500 },
+  { route: "/cpu", status: 200 },
+  { route: "/crash", status: 200 },
+  { route: "/metrics", status: 200 },
+  { route: "unmatched", status: 404 },
+];
+for (const { route, status } of KNOWN_SERIES) {
+  httpRequestsTotal.inc({ route, status }, 0);
+  httpRequestDuration.zero({ route });
+}
+
 function log(level: "info" | "error", fields: Record<string, unknown>) {
   console.log(JSON.stringify({ time: new Date().toISOString(), level, ...fields }));
 }
