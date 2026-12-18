@@ -27,7 +27,7 @@ server.registerTool(
   "query_metrics",
   {
     description:
-      'Run a PromQL range query against the metrics backend. Every metric selector must include a service="<name>" matcher, e.g. sum(rate(http_requests_total{service="demo-app"}[1m])) by (status). Bounded to a 6h max range and 2000 points per series.',
+      'Run a PromQL range query against the metrics backend. Every metric selector must include a service="<name>" matcher, e.g. sum(rate(http_requests_total{service="demo-app"}[1m])) by (status). Use rate() for per-second trends, but it smooths bursts shorter than its window; use increase() to count events, e.g. sum(increase(http_requests_total{service="demo-app",status="500"}[1m])). Bounded to a 6h max range and 2000 points per series.',
     inputSchema: queryMetricsInputSchema.shape,
     annotations: { readOnlyHint: true },
   },
