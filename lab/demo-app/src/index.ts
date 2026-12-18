@@ -30,11 +30,14 @@ app.use((req, res, next) => {
   const start = process.hrtime.bigint();
   res.on("finish", () => {
     const durationSec = Number(process.hrtime.bigint() - start) / 1e9;
-    const route = req.path;
+    // Bounded label: the matched route template, never the raw URL.
+    // Unmatched requests (404s, scanner probes) share one "unmatched" series.
+    const route: string = req.route?.path ?? "unmatched";
     httpRequestsTotal.inc({ route, status: res.statusCode });
     httpRequestDuration.observe({ route }, durationSec);
     log(res.statusCode >= 500 ? "error" : "info", {
       route,
+      path: req.path,
       status: res.statusCode,
       duration_ms: Math.round(durationSec * 1000),
     });
