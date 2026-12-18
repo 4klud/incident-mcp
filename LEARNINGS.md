@@ -161,3 +161,9 @@ So the shape is: src → compiles to → dist (what you run), node_modules is th
 **Still unclear:**
 - Which enabled proxy endpoints leak sensitive data (like `Env` via container inspect), and how do I audit that each time I turn one on?
 **Next:** log dedupe, series downsampling and a truncation flag. Fix the integration-test line in CLAUDE.md.
+
+## 2026-12-18: Missing first increment
+ - A counter that doesn't exist until its first increment hides that increment from rate() and increase(). The fix is to initialize the series at 0.
+  - Check a tool's output against the source system's own data. Comparing query_metrics to the app's /metrics is how the cause surfaced.
+  - My first theory, that the crash wiped the counters, was wrong. Re-running without the crash is what ruled it out.
+  - A raw URL path as a metric label lets anyone create unlimited series. Use the route template, with one bucket for unmatched paths.
